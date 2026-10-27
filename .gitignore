@@ -8,3 +8,6 @@ data/processed/*
 # ignore contents of outputs folder, but keep the folder
 outputs/*
 !outputs/.gitkeep
+
+prac_one.pdf
+pres_one.pdf
