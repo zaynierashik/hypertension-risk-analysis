@@ -9,5 +9,9 @@ data/processed/*
 outputs/*
 !outputs/.gitkeep
 
+# ignore Python cache folders
+__pycache__/
+*.py[cod]
+
 prac_one.pdf
 pres_one.pdf
