@@ -1,0 +1,19 @@
+Numerical variables – Median
+
+Your health measurements may contain unusually high or low observations. For example, your sample includes cholesterol values ranging from 123.6 to 263.1.
+
+The median is less affected by extreme values than the mean. It is therefore a sensible baseline imputation method.
+
+Categorical variables – Mode
+
+Salt Intake and Stress Level contain relatively few missing values. Replacing missing entries with the most frequent category is a straightforward approach.
+
+However, check the category distributions first to ensure the mode is meaningful.
+
+Alcohol Consumption – Unknown
+
+This variable has 27.4% missing data, which is considerably higher than the other variables.
+
+Using mode imputation would assign the most common alcohol-consumption category to 1,368 people, potentially creating misleading patterns.
+
+Keeping missing entries as Unknown preserves the distinction between people with recorded consumption information and people whose information is unavailable.
