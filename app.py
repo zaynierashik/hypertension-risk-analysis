@@ -29,19 +29,14 @@ df = load_data()
 # dashboard
 st.subheader("hypertension population dashboard")
 
-st.info(
-    """
-    **important:** this application is an educational and exploratory data tool. it is not a medical diagnostic tool, does not predict individual patient risk and should not replace clinical judgement.
-    """
-)
+st.info("**important:** this application is an educational and exploratory data tool. it is not a medical diagnostic tool, does not predict individual patient risk and should not replace clinical judgement.")
 
 overview_tab, exploration_tab = st.tabs(
     ["data overview", "interactive visualisation"]
 )
 
-# overview
+# overview section
 with overview_tab:
-    st.subheader("data overview")
     st.write("this section summarises the dataset and describes the characteristics of the recorded patient population.")
 
     # metrics
@@ -66,28 +61,25 @@ with overview_tab:
     st.divider()
 
     # demographics
-    st.subheader("patient demographics")
+    st.markdown("##### patient demographics")
     st.write("gender distribution")
 
     gender_counts = (df["Gender"].value_counts().reset_index())
 
     gender_counts.columns = ["Gender", "Number of records"]
     gender_fig = px.pie(
-            gender_counts,
-            names="Gender",
-            values="Number of records",
-            title="Patient Records by Gender",
-            hole=0.5
-        )
+        gender_counts,
+        names="Gender",
+        values="Number of records",
+        # title="Patient Records by Gender",
+        hole=0.5
+    )
 
-    gender_fig.update_layout(
-            template="plotly_white"
-        )
+    gender_fig.update_layout(template="plotly_white")
 
     st.plotly_chart(gender_fig, use_container_width=True)
 
     gender_counts = df["Gender"].value_counts()
-
     total_patients = len(df)
 
     male_count = gender_counts.get("Male", 0)
@@ -96,116 +88,63 @@ with overview_tab:
     male_percentage = (male_count / total_patients) * 100
     female_percentage = (female_count / total_patients) * 100
 
-    st.write(
-        f"Out of {total_patients} patients, there are "
-        f"{male_count} male patients ({male_percentage:.2f}%) "
-        f"and {female_count} female patients ({female_percentage:.2f}%)."
-    )
+    st.write(f"out of {total_patients} patients, there are {male_count} male patients ({male_percentage:.2f}%) and {female_count} female patients ({female_percentage:.2f}%).")
 
     st.divider()
 
-    # ----------------------------------------------
-    # HYPERTENSION DISTRIBUTION
-    # ----------------------------------------------
+    # hypertension distribution
+    st.markdown("##### recorded hypertension distribution")
 
-    st.subheader("Recorded Hypertension Distribution")
+    # records by hypertension label
+    htn_counts = (df["Hypertension"].value_counts().reindex(["Yes", "No"], fill_value=0).reset_index())
+    htn_counts.columns = ["Hypertension", "Number of records"]
 
-    col1, col2 = st.columns(2)
+    htn_fig = px.bar(
+        htn_counts,
+        x="Hypertension",
+        y="Number of records",
+        color="Hypertension",
+        text="Number of records",
+        title="records by hypertension label")
 
-    with col1:
+    htn_fig.update_layout(template="plotly_white", showlegend=False)
+    st.plotly_chart(htn_fig, use_container_width=True)
 
-        htn_counts = (
-            df["Hypertension"]
-            .value_counts()
-            .reindex(["Yes", "No"], fill_value=0)
-            .reset_index()
-        )
+    # records by blood pressure category
+    bp_counts = (df["BP_Category"].value_counts().reset_index())
+    bp_counts.columns = ["Blood pressure category", "Number of records"]
 
-        htn_counts.columns = [
-            "Hypertension",
-            "Number of records"
-        ]
-
-        htn_fig = px.bar(
-            htn_counts,
-            x="Hypertension",
-            y="Number of records",
-            color="Hypertension",
-            text="Number of records",
-            title="Records by Hypertension Label"
-        )
-
-        htn_fig.update_layout(
-            template="plotly_white",
-            showlegend=False
-        )
-
-        st.plotly_chart(htn_fig, use_container_width=True)
-
-    with col2:
-
-        bp_counts = (
-            df["BP_Category"]
-            .value_counts()
-            .reset_index()
-        )
-
-        bp_counts.columns = [
-            "Blood pressure category",
-            "Number of records"
-        ]
-
-        bp_fig = px.bar(
-            bp_counts,
-            x="Blood pressure category",
-            y="Number of records",
-            text="Number of records",
-            title="Records by Blood Pressure Category"
-        )
-
-        bp_fig.update_layout(
-            template="plotly_white",
-            xaxis_title="Blood pressure category",
-            showlegend=False
-        )
-
-        st.plotly_chart(bp_fig, use_container_width=True)
-
-    st.caption(
-        "These charts describe the labels already present in the "
-        "dataset. They are not independent clinical assessments."
+    bp_fig = px.bar(
+        bp_counts,
+        x="Blood pressure category",
+        y="Number of records",
+        text="Number of records",
+        title="records by blood pressure category"
     )
 
+    bp_fig.update_layout(template="plotly_white", xaxis_title="Blood pressure category", showlegend=False)
+    st.plotly_chart(bp_fig, use_container_width=True)
+    
     st.divider()
 
-    # ----------------------------------------------
-    # DATA QUALITY INFORMATION
-    # ----------------------------------------------
+    # data quality information
+    st.markdown("##### data quality and preprocessing")
 
-    st.subheader("Data Quality and Preprocessing")
+    st.write("the dataset was reviewed and cleaned before being used in this dashboard. the following decisions were made:")
 
-    st.write(
-        """
-        The dataset was reviewed and cleaned before being used
-        in this dashboard. The following decisions were made:
-        """
-    )
-
-    # Create a data quality report
+    # create a data quality report
     quality_report = pd.DataFrame({
         "Column": df.columns,
         "Missing values": df.isna().sum().values
     })
 
-    # Count Unknown values in categorical columns
+    # count Unknown values in categorical columns
     categorical_columns = df.select_dtypes(
         include=["object", "string"]
     ).columns
 
     unknown_counts = []
-
     for column in df.columns:
-
         if column in categorical_columns:
             unknown_count = (
                 df[column].astype(str).str.strip().str.lower()
@@ -217,73 +156,35 @@ with overview_tab:
         unknown_counts.append(unknown_count)
 
     quality_report["Recorded as Unknown"] = unknown_counts
+    quality_report = quality_report[(quality_report["Missing values"] > 0) | (quality_report["Recorded as Unknown"] > 0)]
 
-    quality_report = quality_report[
-        (quality_report["Missing values"] > 0)
-        | (quality_report["Recorded as Unknown"] > 0)
-    ]
-
-    st.dataframe(
-        quality_report,
-        use_container_width=True,
-        hide_index=True
-    )
+    st.dataframe(quality_report, use_container_width=True, hide_index=True)
 
     st.markdown(
         """
-        **Preprocessing decisions**
+        **preprocessing decisions**
 
-        - Missing categorical responses were labelled as
-          `Unknown` rather than assuming a response.
-        - Missing numerical measurements were retained as
-          missing values. Mean or median values were not inserted.
-        - Categorical text was standardised to improve consistency.
-        - No exact duplicate records were identified.
-        - Original blood pressure measurements and classification
-          labels were retained.
+        - missing categorical responses were labelled as ***Unknown*** rather than assuming a response.
+        - missing numerical measurements were retained as missing values. mean or median values were not inserted.
+        - categorical text was standardised to improve consistency.
+        - no exact duplicate records were identified.
+        - original blood pressure measurements and classification labels were retained.
 
-        These decisions help preserve the recorded information
-        and make unavailable data visible during exploration.
+        these decisions help preserve the recorded information and make unavailable data visible during exploration.
         """
     )
 
-    st.warning(
-        """
-        **Data limitation:** The existing hypertension labels and
-        blood pressure classifications have been retained as
-        supplied. Their definitions should be considered when
-        interpreting comparisons. The dataset may not represent
-        all patients in a wider clinical population.
-        """
-    )
+    st.warning("**data limitation:** the existing hypertension labels and blood pressure classifications have been retained as supplied. their definitions should be considered when interpreting comparisons. the dataset may not represent all patients in a wider clinical population.")
 
-
-# ==================================================
-# SECTION 2: INTERACTIVE VISUALISATION
-# ==================================================
-
+# visualisation section
 with exploration_tab:
+    st.write("use the filters to explore selected groups of records. the charts update according to the selected population.")
 
-    st.header("Interactive Visualisation")
+    # sidebar filters
+    st.sidebar.header("explore the dataset")
+    st.sidebar.write("select the characteristics you want to investigate.")
 
-    st.write(
-        """
-        Use the filters to explore selected groups of records.
-        The charts update according to the selected population.
-        """
-    )
-
-    # ----------------------------------------------
-    # SIDEBAR FILTERS
-    # ----------------------------------------------
-
-    st.sidebar.header("Explore the Dataset")
-
-    st.sidebar.write(
-        "Select the characteristics you want to investigate."
-    )
-
-    # Age filter
+    # age filter
     min_age = float(df["Age"].min())
     max_age = float(df["Age"].max())
 
