@@ -4,10 +4,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-st.set_page_config(
-    page_title="Hypertension Data Dashboard",
-    layout="wide"
-)
+st.set_page_config(page_title="Hypertension Data Dashboard", layout="wide")
 
 # load cleaned dataset
 @st.cache_data
@@ -53,10 +50,10 @@ with overview_tab:
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Total records", f"{total_patients:,}")
-    col2.metric("Recorded as hypertension", f"{hypertension_yes:,}")
-    col3.metric("Hypertension proportion", f"{hypertension_percentage:.1f}%")
-    col4.metric("Average age", f"{average_age:.1f} years")
+    col1.metric("Total Records", f"{total_patients:,}")
+    col2.metric("Recorded as Hypertension", f"{hypertension_yes:,}")
+    col3.metric("Hypertension Proportion", f"{hypertension_percentage:.1f}%")
+    col4.metric("Average Age", f"{average_age:.1f} years")
 
     st.divider()
 
@@ -135,13 +132,11 @@ with overview_tab:
     # create a data quality report
     quality_report = pd.DataFrame({
         "Column": df.columns,
-        "Missing values": df.isna().sum().values
+        "Missing Values": df.isna().sum().values
     })
 
     # count Unknown values in categorical columns
-    categorical_columns = df.select_dtypes(
-        include=["object", "string"]
-    ).columns
+    categorical_columns = df.select_dtypes(include=["object", "string"]).columns
 
     unknown_counts = []
     for column in df.columns:
@@ -156,7 +151,7 @@ with overview_tab:
         unknown_counts.append(unknown_count)
 
     quality_report["Recorded as Unknown"] = unknown_counts
-    quality_report = quality_report[(quality_report["Missing values"] > 0) | (quality_report["Recorded as Unknown"] > 0)]
+    quality_report = quality_report[(quality_report["Missing Values"] > 0) | (quality_report["Recorded as Unknown"] > 0)]
 
     st.dataframe(quality_report, use_container_width=True, hide_index=True)
 
@@ -180,7 +175,7 @@ with overview_tab:
 with exploration_tab:
     st.write("use the filters to explore selected groups of records. the charts update according to the selected population.")
 
-    # sidebar filters
+    # sidebar filter
     st.sidebar.header("explore the dataset")
     st.sidebar.write("select the characteristics you want to investigate.")
 
@@ -189,60 +184,29 @@ with exploration_tab:
     max_age = float(df["Age"].max())
 
     selected_age = st.sidebar.slider(
-        "Select age range",
+        "select age range",
         min_value=min_age,
         max_value=max_age,
         value=(min_age, max_age)
     )
 
-    # Gender filter
-    gender_options = sorted(
-        df["Gender"].dropna().unique().tolist()
-    )
+    # gender filter
+    gender_options = sorted(df["Gender"].dropna().unique().tolist())
+    selected_gender = st.sidebar.multiselect("gender", options=gender_options, default=gender_options)
 
-    selected_gender = st.sidebar.multiselect(
-        "Gender",
-        options=gender_options,
-        default=gender_options
-    )
+    # smoking filter
+    smoking_options = sorted(df["Smoking_Status"].dropna().unique().tolist())
+    selected_smoking = st.sidebar.multiselect("smoking status", options=smoking_options, default=smoking_options)
 
-    # Smoking filter
-    smoking_options = sorted(
-        df["Smoking_Status"].dropna().unique().tolist()
-    )
-
-    selected_smoking = st.sidebar.multiselect(
-        "Smoking status",
-        options=smoking_options,
-        default=smoking_options
-    )
-
-    # Physical activity filter
-    activity_options = sorted(
-        df["Physical_Activity"].dropna().unique().tolist()
-    )
-
-    selected_activity = st.sidebar.multiselect(
-        "Physical activity",
-        options=activity_options,
-        default=activity_options
-    )
+    # physical activity filter
+    activity_options = sorted(df["Physical_Activity"].dropna().unique().tolist())
+    selected_activity = st.sidebar.multiselect("physical activity", options=activity_options, default=activity_options)
 
     # Family history filter
-    family_options = sorted(
-        df["Family_History_HTN"].dropna().unique().tolist()
-    )
+    family_options = sorted(df["Family_History_HTN"].dropna().unique().tolist())
+    selected_family = st.sidebar.multiselect("family history of hypertension", options=family_options, default=family_options)
 
-    selected_family = st.sidebar.multiselect(
-        "Family history of hypertension",
-        options=family_options,
-        default=family_options
-    )
-
-    # ----------------------------------------------
-    # APPLY FILTERS
-    # ----------------------------------------------
-
+    # apply filter
     filtered_df = df[
         (df["Age"] >= selected_age[0])
         & (df["Age"] <= selected_age[1])
@@ -252,57 +216,27 @@ with exploration_tab:
         & (df["Family_History_HTN"].isin(selected_family))
     ].copy()
 
-    st.subheader("Selected Population")
+    st.markdown("##### selected population")
 
     if filtered_df.empty:
-
-        st.warning(
-            "No records match the selected filters. "
-            "Please change your filter selections."
-        )
-
+        st.warning("no records match the selected filters. please change your filter selections.")
     else:
-
-        # ------------------------------------------
-        # FILTERED POPULATION METRICS
-        # ------------------------------------------
-
+        # filtered population metrics
         filtered_total = len(filtered_df)
 
-        filtered_yes = (
-            filtered_df["Hypertension"] == "Yes"
-        ).sum()
-
-        filtered_percentage = (
-            filtered_yes / filtered_total * 100
-        )
+        filtered_yes = (filtered_df["Hypertension"] == "Yes").sum()
+        filtered_percentage = (filtered_yes / filtered_total * 100)
 
         col1, col2, col3 = st.columns(3)
 
-        col1.metric(
-            "Records selected",
-            f"{filtered_total:,}"
-        )
-
-        col2.metric(
-            "Recorded as hypertension",
-            f"{filtered_yes:,}"
-        )
-
-        col3.metric(
-            "Hypertension proportion",
-            f"{filtered_percentage:.1f}%"
-        )
+        col1.metric("Records Selected", f"{filtered_total:,}")
+        col2.metric("Recorded as Hypertension", f"{filtered_yes:,}")
+        col3.metric("Hypertension Proportion", f"{filtered_percentage:.1f}%")
 
         st.divider()
 
-        # ------------------------------------------
-        # CHART 1: HYPERTENSION BY CATEGORICAL GROUP
-        # ------------------------------------------
-
-        st.subheader(
-            "Explore Hypertension Across Groups"
-        )
+        # hypertension by categorical group
+        st.markdown("##### explore hypertension across groups")
 
         categorical_choices = [
             "Gender",
@@ -314,13 +248,9 @@ with exploration_tab:
             "Family_History_HTN"
         ]
 
-        selected_category = st.selectbox(
-            "Choose a characteristic to compare:",
-            categorical_choices
-        )
+        selected_category = st.selectbox("choose a characteristic to compare:", categorical_choices)
 
-        # Calculate the number of records and
-        # hypertension-labelled records in each group
+        # calculate the number of records and hypertension-labelled records in each group
         category_summary = (
             filtered_df
             .groupby(selected_category, dropna=False)
@@ -334,10 +264,7 @@ with exploration_tab:
             .reset_index()
         )
 
-        category_summary["Hypertension Proportion"] = (
-            category_summary["Hypertension_Yes"]
-            / category_summary["Total_Records"]
-        )
+        category_summary["Hypertension Proportion"] = (category_summary["Hypertension_Yes"] / category_summary["Total_Records"])
 
         category_fig = px.bar(
             category_summary,
@@ -345,7 +272,7 @@ with exploration_tab:
             y="Hypertension Proportion",
             text="Total_Records",
             title=(
-                "Proportion of Records Labelled "
+                "proportion of records labelled "
                 f"with Hypertension by {selected_category}"
             ),
             labels={
@@ -362,32 +289,14 @@ with exploration_tab:
             xaxis_title=selected_category
         )
 
-        st.plotly_chart(
-            category_fig,
-            use_container_width=True
-        )
-
-        st.caption(
-            "The number shown above each bar is the total number "
-            "of records in that group. The bar height represents "
-            "the proportion labelled 'Yes' within that group."
-        )
-
-        st.dataframe(
-            category_summary,
-            use_container_width=True,
-            hide_index=True
-        )
+        st.plotly_chart(category_fig, use_container_width=True)
+        st.caption("the number shown above each bar is the total number of records in that group. the bar height represents the proportion labelled 'Yes' within that group.")
+        st.dataframe(category_summary, use_container_width=True, hide_index=True)
 
         st.divider()
 
-        # ------------------------------------------
-        # CHART 2: NUMERICAL VARIABLE DISTRIBUTION
-        # ------------------------------------------
-
-        st.subheader(
-            "Explore Numerical Characteristics"
-        )
+        # numerical variable distribution
+        st.markdown("##### explore numerical characteristics")
 
         numerical_choices = [
             "Age",
@@ -399,14 +308,8 @@ with exploration_tab:
             "Cholesterol_mg_dL"
         ]
 
-        selected_numeric = st.selectbox(
-            "Choose a numerical variable:",
-            numerical_choices
-        )
-
-        numeric_data = filtered_df[
-            [selected_numeric, "Hypertension"]
-        ].dropna(subset=[selected_numeric])
+        selected_numeric = st.selectbox("choose a numerical variable:", numerical_choices)
+        numeric_data = filtered_df[[selected_numeric, "Hypertension"]].dropna(subset=[selected_numeric])
 
         numeric_fig = px.histogram(
             numeric_data,
@@ -416,7 +319,7 @@ with exploration_tab:
             opacity=0.65,
             marginal="box",
             title=(
-                f"Distribution of {selected_numeric} "
+                f"distribution of {selected_numeric} "
                 "by Hypertension Label"
             ),
             labels={
@@ -425,27 +328,13 @@ with exploration_tab:
             }
         )
 
-        numeric_fig.update_layout(
-            template="plotly_white",
-            yaxis_title="Number of records"
-        )
+        numeric_fig.update_layout(template="plotly_white", yaxis_title="Number of records")
+        st.plotly_chart(numeric_fig, use_container_width=True)
 
-        st.plotly_chart(
-            numeric_fig,
-            use_container_width=True
-        )
+        st.caption("this chart compares the distribution of the selected measurement between records labelled Yes and No. missing measurements are not included in this chart.")
 
-        st.caption(
-            "This chart compares the distribution of the selected "
-            "measurement between records labelled Yes and No. "
-            "Missing measurements are not included in this chart."
-        )
-
-        # ------------------------------------------
-        # CHART 3: AGE AND BMI RELATIONSHIP
-        # ------------------------------------------
-
-        st.subheader("Age and BMI Comparison")
+        # age and bmi relationship
+        st.markdown("##### age and BMI comparison")
 
         scatter_data = filtered_df.dropna(
             subset=["Age", "BMI"]
@@ -465,33 +354,12 @@ with exploration_tab:
             }
         )
 
-        scatter_fig.update_layout(
-            template="plotly_white"
-        )
+        scatter_fig.update_layout(template="plotly_white")
+        st.plotly_chart(scatter_fig, use_container_width=True)
 
-        st.plotly_chart(
-            scatter_fig,
-            use_container_width=True
-        )
+        st.caption("each point represents one record. this chart is intended to explore patterns in the dataset and does not indicate individual clinical risk.")
 
-        st.caption(
-            "Each point represents one record. This chart is "
-            "intended to explore patterns in the dataset and "
-            "does not indicate individual clinical risk."
-        )
-
-        # ------------------------------------------
-        # DISPLAY FILTERED DATA
-        # ------------------------------------------
-
-        with st.expander("View filtered dataset records"):
-
-            st.dataframe(
-                filtered_df,
-                use_container_width=True,
-                hide_index=True
-            )
-
-            st.write(
-                f"Number of displayed records: {len(filtered_df):,}"
-            )
+        # filtered data
+        with st.expander("view filtered dataset records"):
+            st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+            st.write(f"Number of displayed records: {len(filtered_df):,}")
