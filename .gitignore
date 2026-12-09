@@ -1,17 +1,5 @@
 .venv/
 .DS_Store
 
-# ignore contents of processed folder, but keep the folder
-data/processed/*
-!data/processed/.gitkeep
-
-# ignore contents of outputs folder, but keep the folder
-outputs/*
-!outputs/.gitkeep
-
-# ignore Python cache folders
-__pycache__/
-*.py[cod]
-
 prac_one.pdf
 pres_one.pdf
