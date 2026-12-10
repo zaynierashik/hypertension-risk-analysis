@@ -23,6 +23,43 @@ def load_data():
 
 df = load_data()
 
+# check whether the dataset was loaded
+if df is None:
+    st.error(
+        "Processed dataset not found. "
+        "Please check the data/processed folder."
+    )
+    st.stop()
+
+# check required dataset columns
+required_columns = [
+    "Age",
+    "Gender",
+    "BMI",
+    "Smoking_Status",
+    "Physical_Activity",
+    "Family_History_HTN",
+    "Hypertension",
+    "BP_Category",
+    "Salt_Intake",
+    "Alcohol_Consumption",
+    "Stress_Level",
+    "Sleep_Hours",
+    "Waist_Circumference_cm",
+    "Creatinine_mg_dL",
+    "Fasting_Glucose_mg_dL",
+    "Cholesterol_mg_dL"
+]
+
+missing_columns = [
+    column for column in required_columns
+    if column not in df.columns
+]
+
+if missing_columns:
+    st.error(f"The dataset is missing required columns: {missing_columns}")
+    st.stop()
+
 # dashboard
 st.subheader("hypertension population dashboard")
 
@@ -305,8 +342,14 @@ with exploration_tab:
             "Sleep_Hours",
             "Creatinine_mg_dL",
             "Fasting_Glucose_mg_dL",
-            "Cholesterol_mg_dL"
+            "Cholesterol_mg_dL",
+            "Systolic_BP_mmHg",
+            "Diastolic_BP_mmHg"
         ]
+
+        # include pulse pressure if it exists in the processed dataset
+        if "Pulse_Pressure_mmHg" in df.columns:
+            numerical_choices.append("Pulse_Pressure_mmHg")
 
         selected_numeric = st.selectbox("choose a numerical variable:", numerical_choices)
         numeric_data = filtered_df[[selected_numeric, "Hypertension"]].dropna(subset=[selected_numeric])
