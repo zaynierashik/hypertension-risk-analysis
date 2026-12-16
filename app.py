@@ -48,7 +48,9 @@ required_columns = [
     "Waist_Circumference_cm",
     "Creatinine_mg_dL",
     "Fasting_Glucose_mg_dL",
-    "Cholesterol_mg_dL"
+    "Cholesterol_mg_dL",
+    "Systolic_BP_mmHg",
+    "Diastolic_BP_mmHg"
 ]
 
 missing_columns = [
